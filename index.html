@@ -253,12 +253,23 @@ html.snapping {
 }
 .her {
   position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 14rem;
-  height: auto;
-  margin: -1rem 0 0 11rem;
+  z-index: 0;
+  top: 50%;
+  left: calc(50% + 3rem);
+  height: min(90vh, 60rem);
+  width: auto;
+  max-width: calc(50vw - 4rem);
+  object-fit: contain;
+  object-position: left center;
+  transform: translateY(-50%);
+  pointer-events: none;
   opacity: 0;
+}
+.ending {
+  position: relative;
+}
+.words p.fall {
+  z-index: 1;
 }
 .her.shown {
   opacity: 1;
@@ -279,10 +290,11 @@ html.snapping {
 }
 @media (max-width: 67rem) {
   .her {
-    position: static;
-    display: block;
-    width: min(14rem, 70%);
-    margin: 2.5rem auto 0;
+    left: 50%;
+    height: min(80vh, 40rem);
+    max-width: 100%;
+    object-position: center;
+    transform: translate(-50%, -50%);
   }
   .pic {
     position: static;
@@ -480,11 +492,13 @@ html.snapping {
     </div>
   </section>
 
-  <section class="part" data-bg="#050202" data-ink="#cdbab7" data-hot="#ff2d2d" style="padding-bottom: 40vh">
+  <section class="part" data-bg="#050202" data-ink="#cdbab7" data-hot="#ff2d2d" style="padding-bottom: 50vh">
     <div class="words">
       <p>I stand up and run away. To where? I do not know.</p>
-      <p class="fall">But anywhere that isn't near the path of corpses behind me.</p>
-      <img class="her" src="her-lineboiler.png" alt="">
+      <div class="ending">
+        <p class="fall">But anywhere that isn't near the path of corpses behind me.</p>
+        <img class="her" src="her-lineboiler.png" alt="">
+      </div>
     </div>
   </section>
 </main>
@@ -578,14 +592,18 @@ const snapWatch = new IntersectionObserver((entries) => {
 }, { rootMargin: '-50% 0px -50% 0px' });
 
 const herImage = document.querySelector('.her');
-let herTimer = 0;
+const finale = new Audio('bg3.mp3');
+finale.loop = true;
+finale.volume = 0.5;
+finale.preload = 'auto';
 const herWatch = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
-    if (herImage.classList.contains('shown')) return;
-    window.clearTimeout(herTimer);
-    if (entry.isIntersecting) {
-      herTimer = window.setTimeout(() => herImage.classList.add('shown'), 2000);
-    }
+    if (!entry.isIntersecting) return;
+    herWatch.disconnect();
+    window.setTimeout(() => {
+      herImage.classList.add('shown');
+      finale.play().catch(() => {});
+    }, 2000);
   });
 }, { rootMargin: '-45% 0px -45% 0px' });
 
