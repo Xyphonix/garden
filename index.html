@@ -49,6 +49,7 @@ html.snapping {
   padding-bottom: 0;
 }
 .words {
+  position: relative;
   max-width: 36rem;
   margin-inline: auto;
 }
@@ -250,7 +251,39 @@ html.snapping {
 .scene.near {
   opacity: 1;
 }
+.her {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 14rem;
+  height: auto;
+  margin: -1rem 0 0 11rem;
+  opacity: 0;
+}
+.her.shown {
+  opacity: 1;
+  animation: flickerIn 1.3s steps(1, end) forwards;
+}
+@keyframes flickerIn {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  12% { opacity: 0; }
+  20% { opacity: 1; }
+  25% { opacity: 0.1; }
+  38% { opacity: 1; }
+  46% { opacity: 0; }
+  58% { opacity: 1; }
+  66% { opacity: 0.25; }
+  76% { opacity: 1; }
+  100% { opacity: 1; }
+}
 @media (max-width: 67rem) {
+  .her {
+    position: static;
+    display: block;
+    width: min(14rem, 70%);
+    margin: 2.5rem auto 0;
+  }
   .pic {
     position: static;
     display: block;
@@ -262,6 +295,9 @@ html.snapping {
 @media (prefers-reduced-motion: reduce) {
   body, .words p, .key, .scene {
     transition: none;
+  }
+  .her.shown {
+    animation: none;
   }
   .key {
     animation: none !important;
@@ -448,6 +484,7 @@ html.snapping {
     <div class="words">
       <p>I stand up and run away. To where? I do not know.</p>
       <p class="fall">But anywhere that isn't near the path of corpses behind me.</p>
+      <img class="her" src="her-lineboiler.png" alt="">
     </div>
   </section>
 </main>
@@ -540,7 +577,20 @@ const snapWatch = new IntersectionObserver((entries) => {
   root.classList.toggle('snapping', inside.size > 0);
 }, { rootMargin: '-50% 0px -50% 0px' });
 
+const herImage = document.querySelector('.her');
+let herTimer = 0;
+const herWatch = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (herImage.classList.contains('shown')) return;
+    window.clearTimeout(herTimer);
+    if (entry.isIntersecting) {
+      herTimer = window.setTimeout(() => herImage.classList.add('shown'), 2000);
+    }
+  });
+}, { rootMargin: '-45% 0px -45% 0px' });
+
 parts.forEach((part) => partWatch.observe(part));
+herWatch.observe(document.querySelector('.fall'));
 rainSections.forEach((section) => snapWatch.observe(section));
 paragraphs.forEach((paragraph) => lineWatch.observe(paragraph));
 
