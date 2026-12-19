@@ -304,6 +304,17 @@ html.snapping {
     transform: none;
   }
 }
+@media (max-width: 48rem), (pointer: coarse) {
+  .sparse .words p:not(:last-child) {
+    margin-bottom: 85vh;
+  }
+  .sparse {
+    padding-bottom: 45vh;
+  }
+  .sparse + .part {
+    padding-top: 45vh;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   body, .words p, .key, .scene {
     transition: none;
@@ -509,6 +520,7 @@ const soloLines = document.querySelectorAll('.words p.solo');
 const drifting = document.querySelectorAll('[data-drift] .words p');
 const keys = document.querySelectorAll('.key');
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = window.matchMedia('(max-width: 48rem), (pointer: coarse)');
 const cutoff = document.querySelector('[data-cutoff]');
 const first = new Audio('bg1.mp3');
 const second = new Audio('bg2.mp3');
@@ -586,7 +598,7 @@ const snapWatch = new IntersectionObserver((entries) => {
     if (entry.isIntersecting) inside.add(entry.target);
     else inside.delete(entry.target);
   });
-  root.classList.toggle('snapping', inside.size > 0);
+  root.classList.toggle('snapping', inside.size > 0 && !phone.matches);
 }, { rootMargin: '-50% 0px -50% 0px' });
 
 const herImage = document.querySelector('.her');
@@ -624,7 +636,13 @@ function update() {
   if (!musicDone && cutoff.getBoundingClientRect().top < middle) stopMusic();
   const waiting = lastShown && performance.now() - lastShownAt < 600;
   const unseen = Array.from(soloLines).find((line) => !line.classList.contains('near'));
-  const gate = waiting ? lastShown : unseen;
+  if (phone.matches) {
+    soloLines.forEach((line) => {
+      const box = line.getBoundingClientRect();
+      if (box.top + box.height / 2 < window.innerHeight * 0.75) line.classList.add('near');
+    });
+  }
+  const gate = phone.matches ? null : (waiting ? lastShown : unseen);
   if (gate) {
     const box = gate.getBoundingClientRect();
     const limit = window.scrollY + box.top + box.height / 2 - middle;
